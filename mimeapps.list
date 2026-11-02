@@ -1,0 +1,36 @@
+[Added Associations]
+application/json=code.desktop;
+application/pdf=org.pwmt.zathura.desktop;org.kde.okular.desktop;zathura.desktop;firefox.desktop;libreoffice-draw.desktop;
+application/toml=code.desktop;
+application/vnd.amazon.mobi8-ebook=firefox.desktop;
+application/x-desktop=vim.desktop;nvim.desktop;libreoffice-writer.desktop;okularApplication_txt.desktop;
+application/xml=code.desktop;
+image/jpeg=com.interversehq.qView.desktop;firefox.desktop;
+image/png=com.interversehq.qView.desktop;firefox.desktop;
+inode/directory=com.microsoft.VSCode.desktop;nvim.desktop;idea.desktop;code.desktop;
+text/html=code.desktop;
+text/markdown=code.desktop;
+text/plain=code.desktop;vim.desktop;
+text/x-java=code.desktop;idea.desktop;
+video/mp4=mpv.desktop;
+
+[Default Applications]
+application/java-archive=java-java-openjdk.desktop;
+application/json=code.desktop;
+application/pdf=org.pwmt.zathura.desktop;
+application/toml=code.desktop;
+application/vnd.amazon.mobi8-ebook=firefox.desktop;
+application/x-desktop=vim.desktop;
+application/xml=code.desktop;
+image/jpeg=com.interversehq.qView.desktop;
+image/png=com.interversehq.qView.desktop;
+inode/directory=com.microsoft.VSCode.desktop;
+text/html=code.desktop;
+text/markdown=code.desktop;
+text/plain=code.desktop;
+text/x-java=code.desktop;
+video/mp4=mpv.desktop;
+x-scheme-handler/claude-cli=claude-code-url-handler.desktop
+x-scheme-handler/discord-1216669957799018608=discord-1216669957799018608.desktop
+x-scheme-handler/postman=Postman.desktop
+x-scheme-handler/unityhub=unityhub.desktop
