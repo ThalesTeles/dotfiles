@@ -125,6 +125,7 @@ sqlitebrowser
 steam
 strace
 terminus-font
+tesseract-data-por
 testdisk
 texinfo
 texlive-basic
