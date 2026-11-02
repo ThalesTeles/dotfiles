@@ -1,0 +1,43 @@
+/* Gerado pelo matugen a partir de ~/.config/matugen/templates/gtk.css. Não edite à mão.
+   Cores nomeadas do libadwaita: valem para todo app GTK4 e, com o tema adw-gtk3, para os GTK3. */
+
+@define-color accent_color #dfc56d;
+@define-color accent_bg_color #dfc56d;
+@define-color accent_fg_color #3b2f00;
+
+@define-color destructive_color #ffb4ab;
+@define-color destructive_bg_color #93000a;
+@define-color destructive_fg_color #ffdad6;
+@define-color error_color #ffb4ab;
+@define-color error_bg_color #93000a;
+@define-color error_fg_color #ffdad6;
+
+@define-color success_color #abd0b1;
+@define-color success_bg_color #2d4e36;
+@define-color success_fg_color #c6eccc;
+
+@define-color window_bg_color #16130b;
+@define-color window_fg_color #e9e2d4;
+@define-color view_bg_color #1e1b13;
+@define-color view_fg_color #e9e2d4;
+@define-color headerbar_bg_color #221f17;
+@define-color headerbar_fg_color #e9e2d4;
+@define-color headerbar_backdrop_color #16130b;
+@define-color sidebar_bg_color #1e1b13;
+@define-color sidebar_fg_color #e9e2d4;
+@define-color sidebar_backdrop_color #16130b;
+@define-color card_bg_color #221f17;
+@define-color card_fg_color #e9e2d4;
+@define-color dialog_bg_color #2d2a21;
+@define-color dialog_fg_color #e9e2d4;
+@define-color popover_bg_color #2d2a21;
+@define-color popover_fg_color #e9e2d4;
+@define-color thumbnail_bg_color #221f17;
+@define-color thumbnail_fg_color #e9e2d4;
+
+/* Janelas sem cantos próprios: quem arredonda é o Hyprland, assim o fundo preenche até a borda */
+window.csd, window.dialog, window.message, .message-dialog {
+  border-radius: 0;
+  box-shadow: none;
+  outline: none;
+}
