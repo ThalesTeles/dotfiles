@@ -14,3 +14,6 @@ hypr/workspaces.conf
 # Links criados pelo systemctl enable (o restore recria a partir de services_user.txt)
 systemd/user/*.wants/
 systemd/user/pipewire-session-manager.service
+
+# Worktrees do Claude Code
+.claude/
