@@ -5,6 +5,7 @@ hypr/.vscode/settings.json
 # Backups locais e logs
 *.bak
 *.bak-*
+*.orig-backup
 OpenTabletDriver/Logs/
 
 # Gerados pelo nwg-displays no formato antigo (a config usa os .lua)

@@ -1,0 +1,14 @@
+[
+    {
+        "input_combination": [
+            {
+                "type": 1,
+                "code": 172,
+                "origin_hash": "330a824c77755b52505148d0712c488a"
+            }
+        ],
+        "target_uinput": "gamepad",
+        "output_symbol": "key(BTN_MODE)",
+        "mapping_type": "key_macro"
+    }
+]
