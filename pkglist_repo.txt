@@ -152,6 +152,7 @@ wget
 wine-mono
 wireplumber
 wireshark-qt
+wl-mirror
 wqy-zenhei
 xdg-desktop-portal-gtk
 xdg-desktop-portal-hyprland
