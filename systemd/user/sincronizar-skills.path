@@ -1,0 +1,10 @@
+[Unit]
+Description=Vigia as pastas de skills (skill nova dispara sincronizar-skills.service)
+
+[Path]
+PathChanged=%h/.claude/skills
+PathChanged=%h/.gemini/config/skills
+Unit=sincronizar-skills.service
+
+[Install]
+WantedBy=default.target

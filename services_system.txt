@@ -4,6 +4,7 @@ avahi-daemon.service
 bluetooth.service
 cups.service
 getty@.service
+input-remapper.service
 iwd.service
 NetworkManager-dispatcher.service
 NetworkManager-wait-online.service
@@ -15,3 +16,4 @@ avahi-daemon.socket
 cups.socket
 systemd-userdbd.socket
 remote-fs.target
+paccache.timer

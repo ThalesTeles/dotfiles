@@ -1,11 +1,15 @@
 livros-organizar.path
+sincronizar-skills.path
 opentabletdriver.service
 pipewire-pulse.service
 pipewire.service
+wa-bridge.service
 wireplumber.service
 xdg-user-dirs.service
 gnome-keyring-daemon.socket
 p11-kit-server.socket
 pipewire-pulse.socket
 pipewire.socket
+ocultar-vazias.timer
+revisao-semanal.timer
 sincronizar-drive.timer

@@ -1,0 +1,16 @@
+[Unit]
+Description=wa-bridge: envio agendado de mensagens do WhatsApp
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/documents/estudos/programacao/projetos/automacao-mensagem-whatsapp
+ExecStart=%h/documents/estudos/programacao/projetos/wa-bridge/wa-bridge serve %h/documents/estudos/programacao/projetos/automacao-mensagem-whatsapp/mensagens.md
+Restart=on-failure
+RestartSec=30
+RestartPreventExitStatus=1
+Nice=10
+
+[Install]
+WantedBy=default.target

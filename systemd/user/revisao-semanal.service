@@ -1,0 +1,6 @@
+[Unit]
+Description=Revisão semanal de pendências (Classroom + Google Tarefas)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.config/tarefas/venv/bin/python %h/.config/tarefas/revisao_semanal.py

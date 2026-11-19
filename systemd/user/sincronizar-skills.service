@@ -1,0 +1,6 @@
+[Unit]
+Description=Sincroniza skills entre Claude Code e Antigravity (symlinks)
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/sincronizar-skills

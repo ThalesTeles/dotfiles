@@ -1,0 +1,7 @@
+[Unit]
+Description=Atualiza as pastas vazias ocultas no Dolphin
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I %h/documents/sistema/plano-organizacao/scripts/ocultar_vazias.py atualizar
+Nice=19
