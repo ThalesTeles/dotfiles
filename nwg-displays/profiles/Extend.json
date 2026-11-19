@@ -20,7 +20,7 @@
     },
     {
       "name": "HDMI-A-1",
-      "description": "LG Electronics LG TV 0x01010101",
+      "description": "HDMI externo (TV/monitor)",
       "x": 0,
       "y": 0,
       "physical_width": 1920,
