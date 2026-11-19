@@ -20,7 +20,7 @@ export PATH=~/.npm-global/bin:$PATH
 
 # Copia o último comando executado (ctrl+shift+y no kitty envia ctrl+x ctrl+y)
 __copia_ultimo_comando() {
-    fc -ln -1 | sed 's/^[[:space:]]*//' | tr -d '\n' | wl-copy
+  fc -ln -1 | sed 's/^[[:space:]]*//' | tr -d '\n' | wl-copy
 }
 bind -x '"\C-x\C-y": __copia_ultimo_comando'
 
