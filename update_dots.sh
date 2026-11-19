@@ -17,6 +17,17 @@ echo "[2/5] Sincronizando arquivos ocultos explícitos..."
 cp ~/.bashrc ~/.bash_profile ~/.inputrc ~/.vimrc ~/.latexmkrc ./
 echo "  -> .bashrc, .bash_profile, .inputrc, .vimrc e .latexmkrc atualizados."
 
+# 2b. Arquivos de ~/.local (espelhados em ./local com o mesmo caminho)
+LOCAL_FILES=(
+    bin/zathura
+    share/applications/org.pwmt.zathura.desktop
+)
+for file in "${LOCAL_FILES[@]}"; do
+    mkdir -p "local/$(dirname "$file")"
+    cp -p "$HOME/.local/$file" "local/$file"
+    echo "  -> ~/.local/$file atualizado."
+done
+
 # 3. Arquivos de sistema em /etc (espelhados em ./etc com o mesmo caminho)
 echo "[3/5] Sincronizando arquivos de sistema do /etc..."
 ETC_FILES=(

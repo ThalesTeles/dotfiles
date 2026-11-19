@@ -1,0 +1,3 @@
+#!/bin/sh
+# Corrige teclas mortas (~ + a) no campo de busca do zathura
+GTK_IM_MODULE=simple exec /usr/bin/zathura "$@"

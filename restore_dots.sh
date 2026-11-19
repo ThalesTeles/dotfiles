@@ -13,7 +13,7 @@ TUDO_SIM=false
 [[ "${1:-}" == "--sim" ]] && TUDO_SIM=true
 
 # Itens da raiz do repo que não vão para o ~/.config
-NAO_CONFIG=(etc .git .gitignore .bashrc .bash_profile .inputrc .vimrc .latexmkrc update_dots.sh restore_dots.sh
+NAO_CONFIG=(etc local .git .gitignore .bashrc .bash_profile .inputrc .vimrc .latexmkrc update_dots.sh restore_dots.sh
     pkglist_repo.txt pkglist_aur.txt services_system.txt services_user.txt)
 
 # Projetos pessoais clonados do GitHub: "<usuário/repositório> <destino relativo à home>"
@@ -102,6 +102,19 @@ if confirmar "Copiar para ~/?"; then
         guardar "$HOME/$f"
         cp "$f" "$HOME/$f"
         echo "  -> ~/$f"
+    done
+fi
+echo
+
+# 4b. Arquivos de ~/.local (wrapper do zathura e seu .desktop)
+mapfile -t local_files < <(cd local && find . -type f | sed 's|^\./||' | sort)
+echo "[4b] Arquivos de ~/.local: ${local_files[*]}"
+if confirmar "Copiar para ~/.local?"; then
+    for f in "${local_files[@]}"; do
+        guardar "$HOME/.local/$f"
+        mkdir -p "$HOME/.local/$(dirname "$f")"
+        cp -p "local/$f" "$HOME/.local/$f"
+        echo "  -> ~/.local/$f"
     done
 fi
 echo
