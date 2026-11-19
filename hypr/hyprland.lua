@@ -38,6 +38,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("~/.config/hypr/scripts/modo-energia.sh monitor")
 	hl.exec_cmd("hypridle")
 	hl.exec_cmd("~/.config/hypr/scripts/montar-drive.sh")
+	hl.exec_cmd("~/.config/hypr/scripts/montar-drive-arquivosprofia.sh")
 	hl.exec_cmd("systemctl --user start hyprpolkitagent")
 	hl.exec_cmd("otd-daemon")
 	hl.exec_cmd(
@@ -231,9 +232,9 @@ hl.config({
 	misc = {
 		force_default_wallpaper = 0, -- Set to 0 or 1 to disable the anime mascot wallpapers
 		disable_hyprland_logo = true, -- If true disables the random hyprland logo / anime girl background. :(
-		-- Mouse ou teclado religam a tela desligada pelo hypridle (rede de segurança se ele não rodar o on-resume)
+		-- Mouse religa a tela apagada; o hypridle religa por qualquer entrada após a inatividade
 		mouse_move_enables_dpms = true,
-		key_press_enables_dpms = true,
+		key_press_enables_dpms = false, -- true fazia o Fn+F7 acordar a tela e o toggle apagá-la de novo (pisca); o hypridle continua acordando após inatividade
 	},
 })
 
@@ -302,7 +303,10 @@ hl.bind(
 	hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")
 )
 hl.bind(mainMod .. " + V", hl.dsp.window.float())
-hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
+hl.bind(mainMod .. " + SHIFT + P", hl.dsp.window.pseudo())
+-- Fn+F7 (Lenovo IdeaPad envia Super+P): liga/desliga a luz da tela sem suspender. Funciona com a tela bloqueada.
+hl.bind(mainMod .. " + P", hl.dsp.exec_cmd("~/.config/hypr/scripts/tela.sh toggle"), { locked = true })
+hl.bind("XF86Display", hl.dsp.exec_cmd("~/.config/hypr/scripts/tela.sh toggle"), { locked = true })
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit")) -- dwindle only
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ action = "toggle", mode = "maximized" }))
 hl.bind(mainMod .. " + SHIFT" .. " + F", hl.dsp.window.fullscreen({ action = "toggle", mode = "fullscreen" }))
@@ -329,7 +333,10 @@ hl.bind(
 )
 
 -- Lock the screen
-hl.bind(mainMod .. " + " .. "l", hl.dsp.exec_cmd("hyprlock"))
+-- Bloqueio de tela (Super+L e Fn+F10). Não abre um 2º hyprlock.
+hl.bind(mainMod .. " + " .. "l", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
+-- O wev mostra que Fn+F10 envia F10 puro (keycode 76), não Super+L nem XF86ScreenSaver.
+hl.bind("F10", hl.dsp.exec_cmd("pidof hyprlock || hyprlock"))
 
 -- Open wlogout
 hl.bind(mainMod .. " + " .. "SHIFT" .. " + " .. "l", hl.dsp.exec_cmd("wlogout"))
@@ -442,3 +449,193 @@ hl.window_rule({
 	move = { 20, "monitor_h-120" },
 	float = true,
 })
+
+-- Caixas de diálogo modais (Wayland xdg_dialog_v1 / XWayland)
+hl.window_rule({
+	name = "float-modal-dialogs",
+	match = {
+		modal = true,
+	},
+	float = true,
+	center = true,
+})
+
+-- Portais de arquivos (GTK/KDE) e agentes de autenticação (Polkit)
+hl.window_rule({
+	name = "float-portals-and-polkit",
+	match = {
+		class = "^(xdg-desktop-portal-gtk|xdg-desktop-portal-kde|org\\.freedesktop\\.impl\\.portal\\..*|hyprpolkitagent|org\\.kde\\.polkit-kde-authentication-agent-1|polkit-kde-authentication-agent-1)$",
+	},
+	float = true,
+	center = true,
+})
+
+-- Diálogos de abrir/salvar/enviar arquivos em qualquer aplicativo
+hl.window_rule({
+	name = "float-file-dialogs",
+	match = {
+		title = "^(Abrir|Salvar|Enviar|Escolher|Selecionar|Confirmar|Exportar|Importar|Open|Save|File Upload|Choose|Select)( .*)?$",
+	},
+	float = true,
+	center = true,
+	size = { 900, 600 },
+})
+
+-- Janelas auxiliares e pop-ups de autenticação/diálogo do Firefox (quando o título já vem na criação)
+hl.window_rule({
+	name = "float-firefox-dialogs",
+	match = {
+		class = "^(firefox|org\\.mozilla\\.firefox)$",
+		title = "^(Biblioteca|Library|Sobre o Mozilla Firefox|About Mozilla Firefox|Picture-in-Picture|.*(Fazer login|Sign in|Contas do Google|Google Accounts|Escolher uma conta|Choose an account).*)$",
+	},
+	float = true,
+	center = true,
+})
+
+-- Pop-ups do Firefox (ex.: login do Google no salvamento automático do Construct 3)
+-- No Wayland, o Firefox abre o pop-up com título inicial genérico ("Mozilla Firefox") e só atualiza
+-- o título quando a página carrega; como a regra `float` é estática (só avaliada ao abrir), este
+-- listener converte apenas janelas recém-abertas do Firefox em flutuantes centralizadas assim que o
+-- título do diálogo aparece, sem afetar abas abertas na janela principal.
+local firefoxPopupPatterns = {
+	"Fazer login",
+	"Sign in",
+	"Contas do Google",
+	"Google Accounts",
+	"Escolher uma conta",
+	"Choose an account",
+	"Autorizar",
+	"Authorize",
+	"Compartilhar",
+}
+
+local recentFirefoxWindows = {}
+
+local function isFirefox(w)
+	return w and (w.class == "firefox" or w.class == "org.mozilla.firefox")
+end
+
+-- Últimas janelas focadas (para saber quem abriu a janela nova)
+local activeHistory = {}
+
+-- Nomes de projetos vistos na aba do editor ("bacon_quest - Construct 3" -> "bacon_quest").
+-- A prévia do jogo (preview.construct.net/local.html) usa o nome do projeto como título.
+local constructProjects = {}
+
+local function cleanTitle(t)
+	if not t then
+		return ""
+	end
+	-- O Firefox adiciona sufixos como:
+	-- " — Original — Mozilla Firefox"
+	-- " - Original - Mozilla Firefox"
+	-- " — Mozilla Firefox"
+	local idx = string.find(t, " — ", 1, true)
+	if idx then
+		return string.sub(t, 1, idx - 1)
+	end
+	idx = string.find(t, " - ", 1, true)
+	if idx then
+		return string.sub(t, 1, idx - 1)
+	end
+	return t
+end
+
+local function rememberConstructProject(w)
+	if not isFirefox(w) or not w.title then
+		return
+	end
+	-- No editor do Construct 3 o título é: "NOME_DO_PROJETO - Construct 3 — Original — Mozilla Firefox"
+	local idx = string.find(w.title, " - Construct 3", 1, true)
+	if idx then
+		local name = string.sub(w.title, 1, idx - 1)
+		if name and name ~= "" then
+			constructProjects[name] = true
+		end
+	end
+end
+
+-- Prévia do jogo no Construct 3: janela nova do Firefox
+-- NÃO usamos mais window.open genérico pelo opener, pois a janela de autenticação
+-- do Google Drive também abre a partir do editor e acabava caindo em tela cheia!
+-- Agora identificamos exclusivamente quando o título da janela é definido como o nome do projeto.
+
+local handledWindows = {}
+
+-- Abre a prévia do jogo em janela flutuante 1280x720 centralizada
+local function floatGamePreview(w)
+	if not w or not w.address or handledWindows[w.address] then
+		return
+	end
+	handledWindows[w.address] = true
+	hl.dispatch(hl.dsp.window.float({ action = "set", window = w }))
+	hl.dispatch(hl.dsp.window.resize({ x = 1280, y = 720, relative = false, window = w }))
+	hl.dispatch(hl.dsp.window.center())
+end
+
+local function floatDialogWindow(w)
+	if not w or not w.address or handledWindows[w.address] then
+		return
+	end
+	handledWindows[w.address] = true
+	hl.dispatch(hl.dsp.window.float({ action = "set", window = w }))
+	hl.dispatch(hl.dsp.window.resize({ x = 520, y = 660, relative = false, window = w }))
+	hl.dispatch(hl.dsp.window.center())
+end
+
+hl.on("window.active", function(w)
+	if not w or not w.address then
+		return
+	end
+	rememberConstructProject(w)
+end)
+
+hl.on("window.open", function(w)
+	if not w or w.floating then
+		return
+	end
+	if isFirefox(w) then
+		recentFirefoxWindows[w.address] = os.time()
+	end
+end)
+
+hl.on("window.close", function(w)
+	if w and w.address then
+		recentFirefoxWindows[w.address] = nil
+		handledWindows[w.address] = nil
+	end
+end)
+
+hl.on("window.title", function(w)
+	rememberConstructProject(w)
+	if not w or not w.address or handledWindows[w.address] then
+		return
+	end
+	local openedAt = recentFirefoxWindows[w.address]
+	if not openedAt then
+		return
+	end
+	if os.time() - openedAt > 15 then
+		recentFirefoxWindows[w.address] = nil
+		return
+	end
+	local t = w.title or ""
+
+	-- 1. Primeiro checamos se é diálogo / popup de login ou permissão (Google, Contas, Drive, etc)
+	-- Esses SEMPRE devem ser flutuantes pequenos (520x660), NUNCA tela cheia!
+	for _, pat in ipairs(firefoxPopupPatterns) do
+		if string.find(t, pat, 1, true) then
+			recentFirefoxWindows[w.address] = nil
+			floatDialogWindow(w)
+			return
+		end
+	end
+
+	-- 2. Se não for diálogo, checamos se é o jogo do Construct (título = nome do projeto)
+	local gameTitle = cleanTitle(t)
+	if constructProjects[gameTitle] then
+		recentFirefoxWindows[w.address] = nil
+		floatGamePreview(w)
+		return
+	end
+end)
