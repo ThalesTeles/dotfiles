@@ -5,6 +5,7 @@ PreviewSize=96
 1920x1080 screen: Window-Maximized=true
 
 [General]
+AutoExpandFolders=true
 RememberOpenedTabs=false
 Version=202
 ViewPropsTimestamp=2025,9,27,14,58,48.478
@@ -27,7 +28,7 @@ MenuBar=Disabled
 ConfirmRenameFileType=false
 
 [PreviewSettings]
-Plugins=appimagethumbnail,audiothumbnail,glycin-heif,comicbookthumbnail,cursorthumbnail,djvuthumbnail,ebookthumbnail,exrthumbnail,directorythumbnail,imagethumbnail,glycin-image-rs,jpegthumbnail,glycin-jxl,kraorathumbnail,windowsexethumbnail,windowsimagethumbnail,opendocumentthumbnail,gsthumbnail,glycin-svg,svgthumbnail
+Plugins=glycin-image-rs,appimagethumbnail,audiothumbnail,glycin-heif,comicbookthumbnail,cursorthumbnail,djvuthumbnail,ebookthumbnail,exrthumbnail,directorythumbnail,imagethumbnail,jpegthumbnail,glycin-jxl,kraorathumbnail,windowsexethumbnail,windowsimagethumbnail,opendocumentthumbnail,gsthumbnail,glycin-svg,svgthumbnail,textthumbnail
 
 [UiSettings]
 ColorScheme=Matugen
