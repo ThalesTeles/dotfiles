@@ -1,12 +1,13 @@
 @import "colors.css";
 
 /* Tamanho único da barra: todo ícone e texto herda 1.3rem (proporcional à fonte do sistema).
-   Para aumentar ou diminuir a barra inteira, mude só este valor. */
+   A ALTURA da barra é fixa em config.jsonc ("height"), então ícones maiores não a alteram. */
 * {
   border: none;
   border-radius: 0;
   font-family: "JetBrainsMono Nerd Font Propo", "Roboto", "Helvetica", "Arial", "sans-serif";
   font-size: 1.3rem;
+  min-height: 0;
 }
 
 window#waybar {
@@ -25,16 +26,14 @@ tooltip {
   padding: 0 5px;
   border-radius: 100px;
   background-color: transparent;
-  margin: 5px 10px;
-  margin-left: 4px;
-  margin-top: 10px;
+  margin: 8px 10px 0 4px;
 }
 
 #workspaces button {
   padding: 1px;
   margin-right: 5px;
-  min-width: 32px;
-  min-height: 32px;
+  min-width: 28px;
+  min-height: 28px;
   border-radius: 10px;
   box-shadow: none; 
   text-shadow: none;
@@ -70,6 +69,8 @@ tooltip {
 #custom-atualizacoes,
 #custom-luz-noturna,
 #bluetooth,
+#custom-aviao,
+#custom-vpn,
 #custom-dunst,
 #idle_inhibitor,
 #clock,
@@ -86,15 +87,16 @@ tooltip {
   background-color: @primary_container;
   color: @on_primary_container;
   border-radius: 100px;
-  padding: 5px 15px;
-  margin: 5px 5px;
-  margin-top: 10px;
+  padding: 3px 15px;
+  margin: 8px 5px 0;
 }
 
 /* Hover: um anel em @primary, sem trocar a cor de estado da pílula */
 #custom-atualizacoes:hover,
 #custom-luz-noturna:hover,
 #bluetooth:hover,
+#custom-aviao:hover,
+#custom-vpn:hover,
 #custom-dunst:hover,
 #idle_inhibitor:hover,
 #clock:hover,
@@ -115,6 +117,8 @@ tooltip {
 #custom-atualizacoes,
 #custom-luz-noturna,
 #bluetooth,
+#custom-aviao,
+#custom-vpn,
 #custom-dunst,
 #idle_inhibitor,
 #clock,
@@ -137,20 +141,20 @@ tooltip {
   background-color: @primary_container;
   color: @on_primary_container;
   border-radius: 100px;
-  margin: 5px 5px;
-  margin-top: 10px;
+  margin: 8px 5px 0;
   margin-right: 10px;
 }
 
 #energia label {
-  padding: 5px 12px;
+  padding: 3px 12px;
   border-radius: 100px;
 }
 
-#custom-reiniciar:hover,
-#custom-desligar:hover {
-  background-color: @error_container;
-  color: @on_error_container;
+/* Hover não chega aos módulos dentro de group na waybar 0.16: por isso reiniciar e desligar
+   (suspender fica na cor padrão) ficam sempre em vermelho (ícone) em vez de mudar só no hover. */
+#custom-reiniciar,
+#custom-desligar {
+  color: @error;
 }
 
 /* Atualizações pendentes */
@@ -310,7 +314,25 @@ menuitem:hover {
 }
 
 #tray{
-  margin: 5px 5px;
-  margin-top: 10px;
+  margin: 8px 5px 0;
 }
 
+
+/* Modo avião: destaque terciário, separado da pílula Wi-Fi + Bluetooth */
+#custom-aviao.ativo {
+  background-color: @tertiary_container;
+  color: @on_tertiary_container;
+}
+
+
+/* VPN da UEPB ativa: destaque secundário */
+#custom-vpn.ativo {
+  background-color: @secondary_container;
+  color: @on_secondary_container;
+}
+
+/* VPN da UEPB com só um dos túneis (IPv4 ou IPv6) de pé */
+#custom-vpn.parcial {
+  background-color: @tertiary_container;
+  color: @on_tertiary_container;
+}

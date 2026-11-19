@@ -4,10 +4,11 @@
   // Cores do calendário geradas pelo matugen (templates/waybar_calendar.jsonc)
   "include": ["~/.config/waybar/calendar.jsonc"],
   "layer": "top",
-  "height": 20,
+  "height": 40, // altura fixa (px): ~3,7% de 1080p; ícones novos não a alteram
+  "exclusive": true,
   "modules-left": ["hyprland/workspaces", "hyprland/submap", "tray", "mpris"],
-  "modules-center": ["clock","custom/dunst","custom/luz-noturna","idle_inhibitor"],
-  "modules-right": ["privacy", "custom/atualizacoes", "cpu", "temperature", "network", "bluetooth", "pulseaudio", "custom/microfone", "custom/brilho", "custom/modo-energia", "battery", "group/energia"],
+  "modules-center": ["custom/vpn","clock","custom/dunst","custom/luz-noturna","idle_inhibitor"],
+  "modules-right": ["privacy", "custom/atualizacoes", "cpu", "temperature", "custom/aviao", "network", "bluetooth", "pulseaudio", "custom/microfone", "custom/brilho", "custom/modo-energia", "battery", "group/energia"],
 
   // Modules Configuration
   // "hyprland/window": {
@@ -40,8 +41,25 @@
     "format-disabled": "󰤮",
     "tooltip-format-disconnected": "Sem conexão\nClique: desligar Wi-Fi · Direito: nmtui",
     "tooltip-format-disabled": "Wi-Fi desligado\nClique: ligar · Direito: nmtui",
-    "on-click": "nmcli radio wifi | grep -q enabled && nmcli radio wifi off || nmcli radio wifi on",
+    "on-click": "rfkill list wifi | grep -q 'Soft blocked: yes' && { rfkill unblock wifi; nmcli radio wifi on; } || { nmcli radio wifi | grep -q enabled && nmcli radio wifi off || nmcli radio wifi on; }",
     "on-click-right": "kitty -e nmtui"
+  },
+
+  // VPN da UEPB: só aparece com a VPN ativa; clique desliga (liga pelo rofi, aba Scripts)
+  "custom/vpn": {
+    "exec": "~/.config/waybar/scripts/vpn.sh",
+    "return-type": "json",
+    "interval": 5,
+    "signal": 12,
+    "on-click": "~/.config/waybar/scripts/vpn.sh alternar"
+  },
+
+  // Modo avião (tecla FN+F8): só aparece com Wi-Fi e Bluetooth bloqueados; clique desativa
+  "custom/aviao": {
+    "exec": "~/.config/waybar/scripts/aviao.sh",
+    "return-type": "json",
+    "restart-interval": 5,
+    "on-click": "~/.config/waybar/scripts/aviao.sh alternar"
   },
 
   "pulseaudio": {
@@ -236,7 +254,7 @@
     "tooltip-format-connected": "{num_connections} conectado(s):\n{device_enumerate}\nClique: desligar · Direito: blueman",
     "tooltip-format-enumerate-connected": "  {device_alias}",
     "tooltip-format-enumerate-connected-battery": "  {device_alias} · bateria {device_battery_percentage}%",
-    "on-click": "bluetoothctl show | grep -q \"Powered: yes\" && bluetoothctl power off || bluetoothctl power on",
+    "on-click": "rfkill list bluetooth | grep -q 'Soft blocked: yes' && { rfkill unblock bluetooth; sleep 1; bluetoothctl power on; } || { bluetoothctl show | grep -q \"Powered: yes\" && bluetoothctl power off || bluetoothctl power on; }",
     "on-click-right": "blueman-manager"
   },
 
@@ -267,7 +285,7 @@
   "custom/suspender": {
     "format": "󰤄",
     "tooltip-format": "Suspender",
-    "on-click": "systemctl suspend"
+    "on-click": "~/.config/waybar/scripts/suspender.sh"
   },
 
   "custom/reiniciar": {
