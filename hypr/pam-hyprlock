@@ -1,0 +1,10 @@
+# PAM do hyprlock sem o atraso de ~2 s após senha errada (nodelay no pam_unix e no pam_faillock).
+# Instalar: sudo cp ~/.config/hypr/pam-hyprlock /etc/pam.d/hyprlock
+auth       required                    pam_faillock.so      preauth nodelay
+auth       [success=1 default=bad]     pam_unix.so          try_first_pass nullok nodelay
+auth       [default=die]               pam_faillock.so      authfail nodelay
+auth       optional                    pam_permit.so
+auth       required                    pam_env.so
+auth       required                    pam_faillock.so      authsucc nodelay
+
+account    include                     system-auth
