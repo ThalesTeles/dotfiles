@@ -21,10 +21,15 @@ button {
 	background-size: 25%;
 }
 
-button:focus, button:active, button:hover {
+button:focus:focus-visible, button:active, button:hover {
 	color: @on_primary_container;
 	background-color: @primary_container;
 	outline-style: none;
+}
+
+button:focus:focus-visible {
+	border-color: @primary;
+	border-width: 4px;
 }
 
 #lock {

@@ -41,3 +41,12 @@ window.csd, window.dialog, window.message, .message-dialog {
   box-shadow: none;
   outline: none;
 }
+
+/* GTK3 (ex.: LibreOffice): o nó "decoration" do adw-gtk3 tem margem de 10px, raio de 15px e sombra com anel de 1px,
+   o que deixa o fundo do diálogo menor que a borda do Hyprland */
+decoration, messagedialog.csd, messagedialog decoration {
+  border-radius: 0;
+  box-shadow: none;
+  margin: 0;
+  outline: none;
+}
