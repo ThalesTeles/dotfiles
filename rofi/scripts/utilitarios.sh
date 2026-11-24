@@ -14,6 +14,7 @@ DRIVE=(
     "Reconectar Google Drive (token expirado)"
     "Sincronizar agora (bisync)"
     "Estado da sincronização (bisync)"
+    "Suspender mesmo sincronizando"
 )
 VPN=(
     "Ligar VPN da UEPB"
@@ -84,6 +85,10 @@ case "$1" in
         avisar "Dolphin" "$(python3 -I "$HOME/documents/sistema/plano-organizacao/scripts/ocultar_vazias.py" atualizar 2>&1 | tail -n 1) — F5 no Dolphin"  ;;
     "Estado da sincronização"*)
         avisar "Sincronização (bisync)" "$("$HOME/.local/bin/drive-status")"; ;;
+    "Suspender mesmo sincronizando")
+        # -i ignora o bloqueio do systemd-inhibit do sincronizar.sh; o rclone retoma na próxima rodada
+        solto bash -c 'sleep 1; systemctl suspend -i ||
+            notify-send -u critical -a Scripts "Suspender" "Não foi possível suspender (permissão negada?)."' ;;
     "Reconectar Google Drive"*)
         solto kitty --title "Reconectar Google Drive" bash -c \
             'echo "Em \"Token already configured - replace it?\" responda y; nas outras, Enter (padrão)."; echo
