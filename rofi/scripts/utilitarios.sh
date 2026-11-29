@@ -26,6 +26,8 @@ FACULDADE=(
 SISTEMA=(
     "Atualizar pastas vazias ocultas (Dolphin)"
     "Abrir guia da organização de arquivos"
+    "Ligar microfone do celular"
+    "Desligar microfone do celular"
 )
 
 avisar() { notify-send -a "Scripts" "$1" "$2"; }
@@ -103,6 +105,10 @@ case "$1" in
         avisar "Livros" "Organizando os livros novos…"
         solto bash -c 'systemctl --user start livros-organizar.service ||
             notify-send -u critical -a Livros "Livros" "A organização falhou. Veja: journalctl --user -u livros-organizar -n 50"' ;;
+    "Ligar microfone do celular")
+        solto "$HOME/.config/hypr/scripts/mic-celular.sh" ligar ;;
+    "Desligar microfone do celular")
+        solto "$HOME/.config/hypr/scripts/mic-celular.sh" desligar ;;
     "Abrir guia da organização"*)
         solto xdg-open "$HOME/documents/sistema/organizacao-de-arquivos.md" ;;
 esac
